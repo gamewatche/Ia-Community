@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Options — Multi-IA Side Panel</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <h1>Multi-IA Side Panel — Paramètres</h1>
+        <p class="subtitle">Configurez le mode par défaut, vos clés API, vos modèles et vos IA personnalisées.</p>
+      </div>
+      <div id="save-toast" class="save-toast hidden">Enregistré ✓</div>
+    </header>
+
+    <!-- Section 1 : Général -->
+    <section class="card">
+      <h2>Général</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="default-mode">Mode par défaut</label>
+          <select id="default-mode">
+            <option value="account">Mode 1 : Compte (iframe sans clé API)</option>
+            <option value="api">Mode 2 : API directe (chat intégré + streaming)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="theme-select">Thème de l'interface</label>
+          <select id="theme-select">
+            <option value="dark">Sombre</option>
+            <option value="light">Clair</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="hint">
+        Raccourci clavier global : <strong>Ctrl+Shift+Y</strong> (Mac : <strong>Cmd+Shift+Y</strong>).
+        Modifiable dans <code>chrome://extensions/shortcuts</code>.
+      </p>
+    </section>
+
+    <!-- Section 2 : Clés API & Modèles (Mode 2) -->
+    <section class="card">
+      <h2>Mode 2 : Clés API &amp; Modèles</h2>
+      <p class="hint">
+        Les clés sont stockées localement dans votre navigateur (<code>chrome.storage.local</code>)
+        et envoyées uniquement aux API officielles (Anthropic, OpenAI, Google).
+      </p>
+
+      <!-- Claude -->
+      <div class="provider-block">
+        <h3>Claude (Anthropic)</h3>
+        <div class="field">
+          <label for="key-claude">Clé API Anthropic</label>
+          <div class="secret-row">
+            <input type="password" id="key-claude" placeholder="sk-ant-..." autocomplete="off">
+            <button type="button" class="btn-secondary toggle-secret" data-target="key-claude">Afficher</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="models-claude">Modèles disponibles (un par ligne)</label>
+          <textarea id="models-claude" rows="3"></textarea>
+        </div>
+      </div>
+
+      <!-- ChatGPT -->
+      <div class="provider-block">
+        <h3>ChatGPT (OpenAI)</h3>
+        <div class="field">
+          <label for="key-chatgpt">Clé API OpenAI</label>
+          <div class="secret-row">
+            <input type="password" id="key-chatgpt" placeholder="sk-..." autocomplete="off">
+            <button type="button" class="btn-secondary toggle-secret" data-target="key-chatgpt">Afficher</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="models-chatgpt">Modèles disponibles (un par ligne)</label>
+          <textarea id="models-chatgpt" rows="3"></textarea>
+        </div>
+      </div>
+
+      <!-- Gemini -->
+      <div class="provider-block">
+        <h3>Gemini (Google)</h3>
+        <div class="field">
+          <label for="key-gemini">Clé API Google AI Studio</label>
+          <div class="secret-row">
+            <input type="password" id="key-gemini" placeholder="AIza..." autocomplete="off">
+            <button type="button" class="btn-secondary toggle-secret" data-target="key-gemini">Afficher</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="models-gemini">Modèles disponibles (un par ligne)</label>
+          <textarea id="models-gemini" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="reset-models-btn" class="btn-secondary">Réinitialiser les modèles par défaut</button>
+        <button type="button" id="save-main-btn" class="btn-primary">Enregistrer les paramètres</button>
+      </div>
+    </section>
+
+    <!-- Section 3 : IA personnalisées -->
+    <section class="card">
+      <h2>IA personnalisées (Mode Compte)</h2>
+      <p class="hint">
+        Ajoutez n'importe quel autre assistant web (ex. Perplexity, Mistral Le Chat, DeepSeek, Poe...).
+        Les règles iframe et le menu clic droit seront mis à jour automatiquement.
+      </p>
+
+      <form id="custom-ai-form" class="custom-form">
+        <div class="field">
+          <label for="custom-name">Nom</label>
+          <input type="text" id="custom-name" placeholder="Ex. Perplexity" required>
+        </div>
+        <div class="field">
+          <label for="custom-url">URL complète</label>
+          <input type="url" id="custom-url" placeholder="https://www.perplexity.ai" required>
+        </div>
+        <div class="field">
+          <label for="custom-qparam">Paramètre URL (optionnel)</label>
+          <input type="text" id="custom-qparam" placeholder="Ex. q">
+        </div>
+        <button type="submit" class="btn-primary">Ajouter</button>
+      </form>
+
+      <div id="custom-ai-list" class="custom-list"></div>
+    </section>
+  </div>
+
+  <script src="defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

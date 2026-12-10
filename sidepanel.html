@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-IA Side Panel</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barre supérieure : onglets IA + contrôles rapides -->
+    <header class="top-bar">
+      <nav class="ai-tabs" id="ai-tabs" role="tablist" aria-label="Sélection de l'IA">
+        <!-- Généré dynamiquement par sidepanel.js -->
+      </nav>
+      <div class="top-actions">
+        <button type="button" id="mode-toggle-btn" class="pill-btn mode-pill" title="Basculer entre Mode Compte (iframe) et Mode API">
+          Compte
+        </button>
+        <button type="button" id="theme-toggle-btn" class="icon-btn" title="Changer de thème (Clair / Sombre)" aria-label="Changer de thème">
+          <span id="theme-icon">☀️</span>
+        </button>
+        <button type="button" id="options-btn" class="icon-btn" title="Paramètres & Clés API" aria-label="Paramètres">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bannière de notification / erreur globale -->
+    <div id="status-banner" class="status-banner hidden" role="status">
+      <span id="status-banner-text"></span>
+      <div class="status-banner-actions">
+        <button type="button" id="status-banner-action" class="banner-action-btn hidden"></button>
+        <button type="button" id="status-banner-close" class="banner-close-btn" aria-label="Fermer">×</button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODE 1 : COMPTE (iframes + fallback popup)                          -->
+    <!-- =================================================================== -->
+    <main id="account-view" class="main-view">
+      <div class="sub-toolbar">
+        <div class="sub-toolbar-left">
+          <span id="iframe-status-dot" class="status-dot"></span>
+          <span id="iframe-status-text" class="sub-status-text">Chargement...</span>
+        </div>
+        <div class="sub-toolbar-right">
+          <button type="button" id="iframe-reload-btn" class="mini-btn" title="Recharger cette IA">↻</button>
+          <button type="button" id="open-popup-btn" class="mini-btn" title="Ouvrir dans une fenêtre popup (utile si l'iframe ou la connexion est bloquée)">
+            ↗ Popup
+          </button>
+        </div>
+      </div>
+
+      <div id="iframes-host" class="iframes-host">
+        <!-- Les iframes de chaque IA sont créées ici et conservées en mémoire -->
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MODE 2 : API (chat intégré, streaming, Markdown, historique)        -->
+    <!-- =================================================================== -->
+    <main id="api-view" class="main-view hidden">
+      <div class="sub-toolbar api-toolbar">
+        <select id="api-model-select" class="model-select" title="Modèle utilisé pour cette IA" aria-label="Modèle IA"></select>
+        <div class="sub-toolbar-right">
+          <button type="button" id="api-new-chat-btn" class="mini-btn" title="Nouvelle conversation">+ Nouveau</button>
+          <button type="button" id="api-history-btn" class="mini-btn" title="Historique des conversations">Historique</button>
+        </div>
+      </div>
+
+      <!-- Tiroir d'historique des conversations (par IA) -->
+      <aside id="api-history-drawer" class="history-drawer hidden">
+        <div class="history-header">
+          <span>Conversations (<span id="history-ai-name"></span>)</span>
+          <button type="button" id="history-close-btn" class="banner-close-btn" aria-label="Fermer">×</button>
+        </div>
+        <div id="api-history-list" class="history-list"></div>
+      </aside>
+
+      <!-- Liste des messages -->
+      <div id="api-chat-messages" class="chat-messages">
+        <!-- Rendu dynamiquement -->
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- ZONE DE SAISIE UNIQUE EN BAS (partagée Mode 1 & Mode 2)             -->
+    <!-- =================================================================== -->
+    <footer class="composer">
+      <!-- Prompts rapides -->
+      <div class="quick-prompts" id="quick-prompts">
+        <!-- Boutons générés depuis QUICK_PROMPTS -->
+      </div>
+
+      <!-- Ligne contexte de page + choix de la cible (IA active / Toutes) -->
+      <div class="composer-meta">
+        <button type="button" id="include-page-btn" class="chip-btn" title="Joindre le texte de la page web actuellement ouverte">
+          📄 Page actuelle
+        </button>
+
+        <div class="target-toggle" role="group" aria-label="IA cible">
+          <button type="button" id="target-single-btn" class="seg-btn active" title="Envoyer uniquement à l'onglet actif">
+            IA active
+          </button>
+          <button type="button" id="target-all-btn" class="seg-btn" title="Envoyer en même temps à toutes les IA cochées">
+            Toutes
+          </button>
+        </div>
+      </div>
+
+      <!-- Badge indiquant le contenu de page attaché -->
+      <div id="page-context-badge" class="page-badge hidden">
+        <span id="page-context-label">Page chargée</span>
+        <button type="button" id="page-context-remove" class="banner-close-btn" title="Retirer le contenu de la page">×</button>
+      </div>
+
+      <!-- Cases à cocher pour sélectionner les IA en mode "Toutes" -->
+      <div id="target-ai-checks" class="target-checks hidden">
+        <!-- Généré dynamiquement -->
+      </div>
+
+      <!-- Champ texte + bouton Envoyer -->
+      <div class="input-row">
+        <textarea
+          id="prompt-input"
+          rows="1"
+          placeholder="Poser une question... (Entrée pour envoyer)"
+          aria-label="Votre question"
+        ></textarea>
+        <button type="button" id="stop-btn" class="send-btn stop-btn hidden" title="Arrêter la génération" aria-label="Arrêter">
+          ■
+        </button>
+        <button type="button" id="send-btn" class="send-btn" title="Envoyer (Entrée)" aria-label="Envoyer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="defaults.js"></script>
+  <script src="markdown.js"></script>
+  <script src="api.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
